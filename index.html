@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>Planer dnia</title>
-<script>window.PLANER_WEB=true;window.PLANER_SB={"url": "", "key": ""}</script>
+<script>window.PLANER_WEB=true;window.PLANER_SB={"url": "https://zdayrthkkbxctekofayk.supabase.co", "key": "sb_publishable_dC5wZtElJN2xg6iv10e-IA_vTc_OAbb"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -391,6 +391,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .bconf{margin-top:12px;padding:14px;border-radius:16px;background:#ffffff0d}.bconf p{margin:0 0 12px}
 .bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bk .btn{width:100%;white-space:nowrap}@media(max-width:360px){.bk{grid-template-columns:1fr}}
 .sbf input{display:block;width:100%;height:50px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);color:var(--ink);padding:0 14px;font-size:17px;margin-bottom:10px}.sbf input:focus{outline:2px solid var(--ac);outline-offset:1px}.sbf p{margin:2px 0 10px}
+.sbf .sbok{color:var(--ink);background:#ffffff0d;border-radius:12px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -521,6 +522,11 @@ async function sbFetch(path,opt={},auth=true,retry=true){
  if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}throw new Error(m||'Błąd serwera ('+r.status+')')}
  const t=await r.text();return t?JSON.parse(t):null}
 function sbMsg(e){const m=String(e?.message||e);
+ if(/invalid login credentials/i.test(m))return 'Błędny e-mail lub hasło.';
+ if(/email not confirmed/i.test(m))return 'Najpierw potwierdź konto linkiem z e-maila od Supabase, potem zaloguj się.';
+ if(/already registered|already been registered/i.test(m))return 'To konto już istnieje. Zaloguj się.';
+ if(/password should be|password.*at least|weak password/i.test(m))return 'Hasło musi mieć co najmniej 8 znaków.';
+ if(/unable to validate email|invalid format|email address .* invalid/i.test(m))return 'Ten adres e-mail jest niepoprawny.';
  if(/expired or is invalid|invalid.*(otp|token)|otp.*expired/i.test(m))return 'Kod jest błędny albo wygasł. Wyślij nowy.';
  if(/rate limit|security purposes|too many/i.test(m))return 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.';
  if(/failed to fetch|networkerror|load failed|brak połączenia/i.test(m))return 'Brak połączenia z internetem. Zmiany zostają na telefonie.';
@@ -528,9 +534,17 @@ function sbMsg(e){const m=String(e?.message||e);
  if(/relation .*docs|does not exist|schema cache/i.test(m))return 'Brakuje tabeli w bazie. Uruchom skrypt SQL z instrukcji.';
  if(/row-level security|permission denied/i.test(m))return 'Baza odrzuciła zapis. Sprawdź reguły z instrukcji.';
  return m.slice(0,120)}
-async function sbSendCode(email){await sbFetch('/auth/v1/otp',{method:'POST',body:JSON.stringify({email,create_user:true})},false);sbMailSent=email}
-async function sbVerify(email,token){const j=await sbFetch('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email,token})},false);
- sbSet(j);sbCur='';sbErr='';sbFirst=true;for(const c of ['items','tpls','habits'])for(const id of MAPS[c].keys())sbQ.add(c+'/'+id);sbQ.add('cfg/main');sbSave();await sbSync()}
+async function sbAfterLogin(){sbCur='';sbErr='';sbFirst=true;for(const c of ['items','tpls','habits'])for(const id of MAPS[c].keys())sbQ.add(c+'/'+id);sbQ.add('cfg/main');sbSave();await sbSync()}
+async function sbLogin(email,password){const j=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})},false);sbSet(j);await sbAfterLogin()}
+async function sbSignUp(email,password){const j=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})},false);
+ if(j?.access_token){sbSet(j);await sbAfterLogin();return 'in'}
+ const u=j?.user||j;if(u&&Array.isArray(u.identities)&&!u.identities.length)return 'exists';
+ sbMailSent=email;return 'confirm'}
+async function sbFromHash(){if(!SB||!/access_token=/.test(location.hash))return;
+ const h=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
+ const at=h.get('access_token'),rt=h.get('refresh_token');if(!at||!rt)return;
+ try{const r=await fetch(SB.url+'/auth/v1/user',{headers:{apikey:SB.key,Authorization:'Bearer '+at}});const u=await r.json();
+  sbSet({access_token:at,refresh_token:rt,expires_in:+h.get('expires_in')||3600,user:u});await sbAfterLogin();toast('E-mail potwierdzony. Synchronizacja włączona.')}catch(e){}}
 function sbLogout(){sbS=null;sbCur='';sbQ.clear();sbLast=0;sbSave();sbStatus()}
 function sbApply(row){const k=row.col+'/'+row.id;
  if(sbQ.has(k))return false;
@@ -570,11 +584,12 @@ function sbBox(){
  if(sbS)return `<p>Zalogowano jako <b>${esc(sbS.email)}</b>.<br>${sbErr?'<span class="stt">'+esc(sbErr)+'</span>':sbQ.size?'Czeka na wysłanie: '+sbQ.size:sbLast?'Ostatnia synchronizacja '+new Date(sbLast).toTimeString().slice(0,5)+'.':'Łączenie…'}</p>
   <div class="bk"><button class="btn sec" data-sbnow>Synchronizuj</button><button class="btn sec" data-sbout>Wyloguj</button></div>`;
  return `<p>Zaloguj się, a plan, treningi i nawyki będą same zapisywać się w chmurze i pojawią się na każdym Twoim urządzeniu.</p>
-  <div class="sbf"><input id="sbmail" type="email" inputmode="email" autocomplete="email" placeholder="Twój e-mail" value="${esc(sbMailSent)}" aria-label="E-mail">
-  ${sbMailSent?`<p>Wysłaliśmy kod na ${esc(sbMailSent)}. Wpisz go poniżej.</p><input id="sbcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kod z e-maila" aria-label="Kod z e-maila"><button class="btn" data-sbok style="width:100%">Zaloguj</button><button class="lnk" data-sbsend>Wyślij kod ponownie</button>`
-  :`<button class="btn" data-sbsend style="width:100%">Wyślij kod na e-mail</button>`}
+  <form class="sbf" id="sbform" onsubmit="return false"><input id="sbmail" type="email" inputmode="email" autocomplete="username" placeholder="E-mail" value="${esc(sbMailSent)}" aria-label="E-mail">
+  <input id="sbpass" type="password" autocomplete="current-password" placeholder="Hasło (min. 8 znaków)" aria-label="Hasło" minlength="8">
+  ${sbMailSent?`<p class="sbok">Wysłaliśmy link potwierdzający na ${esc(sbMailSent)}. Kliknij go raz, wróć tutaj i zaloguj się.</p>`:''}
+  <div class="bk"><button class="btn" data-sblogin>Zaloguj</button><button class="btn sec" data-sbsignup>Załóż konto</button></div></form>
   ${sbErr?`<p class="stt">${esc(sbErr)}</p>`:''}</div>`}
-if(SB){setInterval(()=>{if(!document.hidden)sbSync()},30000);addEventListener('online',sbSync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbSync()});setTimeout(()=>{sbStatus();sbSync()},500)}
+if(SB){sbFromHash();setInterval(()=>{if(!document.hidden)sbSync()},30000);addEventListener('online',sbSync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbSync()});setTimeout(()=>{sbStatus();sbSync()},500)}
 function sub(col,map){
  db.collection(base+col).onSnapshot(snap=>{
   if(snap.metadata?.fromCache&&!snap.docs.length)return;
@@ -1277,8 +1292,12 @@ async function renderSet(){
 $('#setBtn').onclick=()=>renderSet();
 $('#setov').addEventListener('click',async e=>{const o=$('#setov');if(e.target===o){o.hidden=true;return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  if('sclose' in ds){o.hidden=true;return}
- if('sbsend' in ds){const m=($('#sbmail')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Wpisz poprawny e-mail');return}b.disabled=true;try{await sbSendCode(m);sbErr=''}catch(err){sbErr=sbMsg(err)}sbStatus();$('#sbcode')?.focus();return}
- if('sbok' in ds){const c=($('#sbcode')?.value||'').replace(/\s/g,'');if(!c){toast('Wpisz kod z e-maila');return}b.disabled=true;try{await sbVerify(sbMailSent,c);toast('Zalogowano. Synchronizacja włączona.')}catch(err){sbErr=sbMsg(err);b.disabled=false}sbStatus();return}
+ if('sblogin' in ds||'sbsignup' in ds){const m=($('#sbmail')?.value||'').trim(),pw=$('#sbpass')?.value||'';
+  if(!/^\S+@\S+\.\S+$/.test(m)){toast('Wpisz poprawny e-mail');return}if(pw.length<8){toast('Hasło musi mieć co najmniej 8 znaków');return}
+  b.disabled=true;sbErr='';
+  try{if('sblogin' in ds){await sbLogin(m,pw);toast('Zalogowano. Synchronizacja włączona.')}
+   else{const r=await sbSignUp(m,pw);if(r==='in')toast('Konto założone. Synchronizacja włączona.');else if(r==='exists')sbErr='To konto już istnieje. Zaloguj się.';else toast('Sprawdź skrzynkę e-mail')}}
+  catch(err){sbErr=sbMsg(err)}b.disabled=false;sbStatus();return}
  if('sbnow' in ds){await sbSync();toast(sbErr?'Nie udało się: '+sbErr:'Zsynchronizowano');return}
  if('sbout' in ds){sbLogout();toast('Wylogowano. Dane zostają na tym urządzeniu.');return}
  if('bexp' in ds){await exportBackup();renderSet();return}
