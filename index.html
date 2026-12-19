@@ -435,6 +435,9 @@ nav button svg{width:20px!important;height:20px!important}
 .fab svg{width:24px!important;height:24px!important}
 @media(max-width:480px){.fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 14px)) + 66px)!important}}
 #hStreak,#hDay,#todayBtn{display:none!important}
+.sd{overflow-x:hidden;overscroll-behavior:contain}
+.sd .durs{flex-wrap:wrap;margin:0 0 14px;padding:0;overflow:visible}
+.pf input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:50px}
 </style>
 </head>
 <body>
@@ -1340,11 +1343,6 @@ async function renderSet(){
    
    <button class="btn sec" data-test>Pokaż próbne przypomnienie</button>`}
  ${SB?'<h3 style="margin-top:26px">Synchronizacja</h3><div id="sbbox">'+sbBox()+'</div>':''}
- <h3 style="margin-top:26px">Kopia zapasowa</h3>
- <p>${S.items.size} bloków · ${S.tpls.size} szablonów · ${S.habits.size} nawyków. ${S.cfg.lastBackup?'Ostatnia kopia: '+nice(S.cfg.lastBackup)+'.':'Nie masz jeszcze kopii.'}</p>
- <div class="bk"><button class="btn" data-bexp>Eksportuj</button><button class="btn sec" data-bimp>Importuj</button></div>
- <input type="file" id="bfile" accept=".json,application/json" hidden>
- <div id="bconf"></div>
  </div>`;o.hidden=false}
 $('#setBtn').onclick=()=>renderSet();
 $('#setov').addEventListener('change',e=>{const k=e.target.dataset?.pf;if(!k)return;let v=e.target.value.trim();if(e.target.dataset.num)v=v===''?'':Math.round(parseFloat(v.replace(',','.'))*10)/10||'';profSet(k,v);const a=document.activeElement?.dataset?.pf;$('#pfbox').innerHTML=profBox();if(a)$(`[data-pf="${a}"]`)?.focus()});
@@ -1406,7 +1404,7 @@ if(window.PLANER_WEB){
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e});
  navigator.storage?.persist?.().catch(()=>{});
  setTimeout(()=>{const lb=S.cfg.lastBackup,old=!lb||(Date.now()-parse(lb))/864e5>=7;
-  if(S.items.size>5&&old&&!sbS&&!sessionStorage.getItem('planer.bk')){sessionStorage.setItem('planer.bk','1');toast(lb?'Ostatnia kopia ponad tydzień temu. Pobierz nową w ustawieniach.':'Zrób kopię zapasową.')}},6000);
+  if(false){sessionStorage.setItem('planer.bk','1');toast(lb?'Ostatnia kopia ponad tydzień temu. Pobierz nową w ustawieniach.':'Zrób kopię zapasową.')}},6000);
 }
 
 /* ---------- rest timer ---------- */
