@@ -403,6 +403,37 @@ header{background:#0a0b0fd1!important;backdrop-filter:blur(18px) saturate(140%);
 .avat{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--ac);flex:0 0 auto}
 .hdate{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
 @media(max-width:360px){.top h1.logo{font-size:16px;letter-spacing:.1em!important}.chh{padding:4px 8px;font-size:12px}}
+/* kompaktowo: mniejsze czcionki i ikony */
+body{font-size:15px}
+.sect{font-size:13px!important;margin:16px 0 8px!important}
+.hb{min-height:44px!important;padding:6px 10px!important;border-radius:12px!important;gap:8px}
+.hb i{width:20px!important;height:20px!important}
+.hb span{font-size:14px!important}.hb small{font-size:12px!important}
+.row,.cn{grid-template-columns:40px 44px minmax(0,1fr) 32px!important;gap:10px!important}
+.cn{grid-template-columns:40px 44px minmax(0,1fr)!important}
+.now{grid-template-columns:40px minmax(0,1fr)!important;gap:10px!important;font-size:12px!important}
+.tm,.tm small{font-size:12px!important}
+.pill{width:44px!important;border-radius:22px!important;padding-top:12px!important}
+.pill svg{width:20px!important;height:20px!important}
+.body{min-height:48px!important;padding:4px 0!important;gap:1px!important}
+.body span{font-size:12px!important}
+.body b{font-size:15px!important;line-height:1.25!important}
+.body em{font-size:12px!important;padding:2px 8px!important;margin-top:4px!important}
+.chk{width:24px!important;height:24px!important;margin:12px 4px!important;border-width:2px!important}
+.chk.on::after{width:6px!important;height:11px!important}
+.cn i{width:3px!important}
+.cn div,.cn button{font-size:12px!important}
+.cn button{padding:8px 2px!important}
+.after{padding-left:94px!important}.after button{font-size:13px!important;min-height:36px!important}
+.dhint{font-size:12px!important}
+.wd small{font-size:12px!important}
+.wd b{font-size:16px!important;width:32px!important;height:32px!important}
+.week{margin-top:10px!important;padding-bottom:10px!important}
+nav button{font-size:11px!important;padding:7px 0 6px!important}
+nav button svg{width:20px!important;height:20px!important}
+.fab{width:52px!important;height:52px!important}
+.fab svg{width:24px!important;height:24px!important}
+@media(max-width:480px){.fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 14px)) + 66px)!important}}
 </style>
 </head>
 <body>
@@ -671,7 +702,7 @@ function habRow(date){const hs=[...S.habits.values()].filter(h=>habOn(h,date)).s
 
 /* ---------- day view ---------- */
 function rowHtml(i){
- const h=Math.max(64,Math.min(260,(+i.dur||15)*1.5));const c=colorOf(i);
+ const h=Math.max(48,Math.min(200,(+i.dur||15)*1.1));const c=colorOf(i);
  let extra='';
  if(i.kind==='workout'&&(i.ex||[]).length){const all=setsOf(i).length,ok=setsOf(i).filter(s=>s.ok).length;extra=`<em>${i.ex.length} ćw. · ${i.done?all:ok}/${all} serii</em>`}
  else if((i.sub||[]).length)extra=`<em>${i.sub.filter(s=>s.ok).length}/${i.sub.length}</em>`;
