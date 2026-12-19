@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
-<title>Planer dnia</title>
+<title>DYSCYPLINE</title>
 <script>window.PLANER_WEB=true;window.PLANER_SB={"url": "https://zdayrthkkbxctekofayk.supabase.co", "key": "sb_publishable_dC5wZtElJN2xg6iv10e-IA_vTc_OAbb"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Planer">
+<meta name="apple-mobile-web-app-title" content="DYSCYPLINE">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
@@ -398,7 +398,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 <div class="app">
 <header>
  <div class="top">
-  <h1 id="ttl">Planer</h1>
+  <h1 id="ttl">DYSCYPLINE</h1>
   <button class="pillbtn" id="todayBtn" hidden>Dziś</button>
   <button class="ib" id="prevW" aria-label="Poprzedni tydzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="ib" id="nextW" aria-label="Następny tydzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -1232,7 +1232,7 @@ function notify(i,mins){
  alertFor(i,mins);beep();
  const body=(mins>0?`Za ${fmtDur(mins)}: `:'Teraz: ')+i.title+` (${i.start}–${endOf(i)})`;
  if(desk?.notification)desk.notification.show({body:body.slice(0,300)}).catch(()=>{});
- else if(window.Notification&&Notification.permission==='granted'){navigator.serviceWorker?.getRegistration?.().then(r=>r?r.showNotification('Planer dnia',{body,icon:'icon-192.png',badge:'icon-192.png',tag:i.id}):new Notification('Planer dnia',{body})).catch(()=>{try{new Notification('Planer dnia',{body})}catch(e){}})}
+ else if(window.Notification&&Notification.permission==='granted'){navigator.serviceWorker?.getRegistration?.().then(r=>r?r.showNotification('DYSCYPLINE',{body,icon:'icon-192.png',badge:'icon-192.png',tag:i.id}):new Notification('DYSCYPLINE',{body})).catch(()=>{try{new Notification('DYSCYPLINE',{body})}catch(e){}})}
 }
 function tick(){
  const now=new Date(),td=ymd(now),nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
@@ -1278,7 +1278,7 @@ async function renderSet(){
    <p>Ikona w zasobniku obok zegara trzyma planer włączony po zamknięciu okna i pokazuje następny blok.</p>
    <div class="reps" style="gap:8px">${nOk&&trayOn?'':`<button class="btn" data-perm>Włącz powiadomienia</button>`}${st?.notifications==='denied'?'<button class="btn sec" data-manage>Uprawnienia</button>':''}<button class="btn sec" data-test>Wyślij test</button></div>`
  :`${window.PLANER_WEB?'':'<p>Strona przypomina banerem i dźwiękiem, gdy jest otwarta. Powiadomienia Windows przychodzą też przy schowanym oknie, ale tylko w aplikacji na komputerze.</p>'}
-   ${window.PLANER_WEB?(matchMedia('(display-mode: standalone)').matches?'<p>Planer jest zainstalowany na tym urządzeniu.</p>':(window._bip?'<button class="btn" data-binst style="width:100%;margin-bottom:8px">Zainstaluj na tym urządzeniu</button>':'')+'<p><b>iPhone:</b> w Safari stuknij Udostępnij, potem „Do ekranu początkowego”. <b>Android:</b> w Chrome menu ⋮, potem „Zainstaluj aplikację”.</p>'):inst==='available'?'<button class="btn" data-inst style="width:100%">Zainstaluj jako aplikację na komputerze</button>':inst==='installed'?'<button class="btn" data-iopen style="width:100%">Otwórz aplikację na komputerze</button>':'<p>Aby zainstalować, otwórz ten planer w aplikacji Claude na komputerze i wybierz w menu artefaktu „Install as app”.</p>'}
+   ${window.PLANER_WEB?(matchMedia('(display-mode: standalone)').matches?'<p>DYSCYPLINE jest zainstalowana na tym urządzeniu.</p>':(window._bip?'<button class="btn" data-binst style="width:100%;margin-bottom:8px">Zainstaluj na tym urządzeniu</button>':'')+'<p><b>iPhone:</b> w Safari stuknij Udostępnij, potem „Do ekranu początkowego”. <b>Android:</b> w Chrome menu ⋮, potem „Zainstaluj aplikację”.</p>'):inst==='available'?'<button class="btn" data-inst style="width:100%">Zainstaluj jako aplikację na komputerze</button>':inst==='installed'?'<button class="btn" data-iopen style="width:100%">Otwórz aplikację na komputerze</button>':'<p>Aby zainstalować, otwórz ten planer w aplikacji Claude na komputerze i wybierz w menu artefaktu „Install as app”.</p>'}
    ${window.PLANER_WEB&&window.Notification?(Notification.permission==='granted'?'<p>Powiadomienia przeglądarki <span class="stt ok">włączone</span></p>':Notification.permission==='denied'?'<p>Powiadomienia przeglądarki <span class="stt">zablokowane</span>. Włączysz je w ustawieniach strony w przeglądarce.</p>':'<button class="btn" data-wperm style="width:100%;margin-bottom:8px">Włącz powiadomienia</button>'):''}
    <p>Na telefonie przypomnienia przychodzą, gdy planer jest otwarty albo działa w tle. Po całkowitym zamknięciu aplikacji telefon ich nie wyśle.</p>
    <button class="btn sec" data-test>Pokaż próbne przypomnienie</button>`}
@@ -1320,11 +1320,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('#setov').hidden=true;$('#
 let IMP=null;
 async function exportBackup(){
  const data={app:'planer-dnia',version:1,exported:new Date().toISOString(),items:[...S.items.values()],tpls:[...S.tpls.values()],habits:[...S.habits.values()],cfg:S.cfg};
- const fn=`planer-kopia-${today()}.json`,json=JSON.stringify(data,null,1);
+ const fn=`dyscypline-kopia-${today()}.json`,json=JSON.stringify(data,null,1);
  if(!window.PLANER_WEB&&window.claude?.use){const dl=await window.claude.use('downloads').catch(()=>null);
   if(dl){try{await dl.save({filename:fn,data:json});S.cfg.lastBackup=today();saveCfg();toast('Zapisano kopię: '+fn);renderSet()}catch(e){toast('Nie zapisano kopii')}return}}
  const blob=new Blob([json],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`planer-kopia-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dyscypline-kopia-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  S.cfg.lastBackup=today();saveCfg();toast('Pobrano kopię: '+a.download)}
 const okDoc=x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id.length<80;
 $('#setov').addEventListener('change',async e=>{if(e.target.id!=='bfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
