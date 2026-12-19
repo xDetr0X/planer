@@ -395,19 +395,27 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .pf input{width:100%;min-width:0;height:50px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);color:var(--ink);padding:0 14px;font-size:17px}.pf input:focus{outline:2px solid var(--ac);outline-offset:1px}
 .pfst{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.pfst span{background:var(--sf);border-radius:12px;padding:8px 12px;font-size:15px}.pfst b{color:var(--ink)}
 .sbf .sbok{color:var(--ink);background:#ffffff0d;border-radius:12px;padding:10px 12px}
+/* górny pasek jak w starym DYSCYPLINE */
+header{background:#0a0b0fd1!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--ln)!important;padding-top:calc(10px + env(safe-area-inset-top))!important}
+.top{gap:8px!important;min-height:40px}
+.top h1.logo{flex:1;font:800 19px/1 var(--hf)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.chh{display:flex;align-items:center;gap:5px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.avat{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--ac);flex:0 0 auto}
+.hdate{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
+@media(max-width:360px){.top h1.logo{font-size:16px;letter-spacing:.1em!important}.chh{padding:4px 8px;font-size:12px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
  <div class="top">
-  <h1 id="ttl">DYSCYPLINE</h1>
+  <h1 class="logo">DYSCYPLINE</h1><span class="chh" id="hStreak" title="Seria dni z całym planem zrobionym">🔥 0</span><span class="chh" id="hDay" title="Zrobione dziś">0/0</span>
   <button class="pillbtn" id="todayBtn" hidden>Dziś</button>
   <button class="ib" id="prevW" aria-label="Poprzedni tydzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="ib" id="nextW" aria-label="Następny tydzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button class="ib" id="setBtn" aria-label="Przypomnienia i ustawienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></button>
+  <button class="avat" id="setBtn" aria-label="Profil i ustawienia">?</button>
  </div>
- <p class="sync" id="sync" hidden>Łączenie z kontem…</p>
+ <p class="hdate" id="ttl"></p><p class="sync" id="sync" hidden>Łączenie z kontem…</p>
  <div class="week" id="week"></div>
 </header>
 <main id="main"></main>
@@ -586,7 +594,7 @@ function sbStatus(){if(!SB)return;
 function sbBox(){
  if(sbS)return `<p>Zalogowano jako <b>${esc(sbS.email)}</b>.<br>${sbErr?'<span class="stt">'+esc(sbErr)+'</span>':sbQ.size?'Czeka na wysłanie: '+sbQ.size:sbLast?'Ostatnia synchronizacja '+new Date(sbLast).toTimeString().slice(0,5)+'.':'Łączenie…'}</p>
   <div class="bk"><button class="btn sec" data-sbnow>Synchronizuj</button><button class="btn sec" data-sbout>Wyloguj</button></div>`;
- return `<p>Zaloguj się, a plan, treningi i nawyki będą same zapisywać się w chmurze i pojawią się na każdym Twoim urządzeniu.</p>
+ return `<p>Dane na wszystkich urządzeniach.</p>
   <form class="sbf" id="sbform" onsubmit="return false"><input id="sbmail" type="email" inputmode="email" autocomplete="username" placeholder="E-mail" value="${esc(sbMailSent)}" aria-label="E-mail">
   <input id="sbpass" type="password" autocomplete="current-password" placeholder="Hasło (min. 8 znaków)" aria-label="Hasło" minlength="8">
   ${sbMailSent?`<p class="sbok">Wysłaliśmy link potwierdzający na ${esc(sbMailSent)}. Kliknij go raz, wróć tutaj i zaloguj się.</p>`:''}
@@ -638,8 +646,12 @@ function suggest(r){if(!r)return null;const t=top(r.sets);const kg=+t.kg||0;
  return kg>0?{kg:kg+2.5,r:+t.r,txt:'spróbuj '+num(kg+2.5)+' kg'}:{kg:0,r:+t.r+1,txt:'spróbuj '+(+t.r+1)+' powt.'}}
 
 /* ---------- header ---------- */
+const DLF=['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
 function renderHeader(){
- const d=parse(S.date);$('#ttl').innerHTML=esc(nice(S.date))+' <span>'+d.getFullYear()+'</span>';$('#todayBtn').hidden=S.date===today();
+ const d=parse(S.date);$('#ttl').textContent=DLF[d.getDay()]+', '+nice(S.date)+' '+d.getFullYear();
+ {const td0=today(),ti=itemsOn(td0),full=x=>{const a=itemsOn(x);return a.length&&a.every(y=>y.done)};let st=0,c=full(td0)?td0:addDays(td0,-1);for(let k=0;k<400&&full(c);k++){st++;c=addDays(c,-1)}
+  $('#hStreak').textContent='🔥 '+st;$('#hDay').textContent=ti.filter(y=>y.done).length+'/'+ti.length;
+  const P=S.cfg.prof||{},ini=((P.first||'')[0]||'')+((P.last||'')[0]||'')||(P.nick||'')[0]||'';$('#setBtn').textContent=(ini||'?').toUpperCase()}$('#todayBtn').hidden=S.date===today();
  const m=monday(S.date),td=today();
  $('#week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const ds=addDays(m,i);const its=itemsOn(ds);
   const mins=its.reduce((a,x)=>a+(+x.dur||0),0),dn=its.filter(x=>x.done).length;
@@ -676,7 +688,7 @@ function renderDay(){
  const done=all.filter(i=>i.done).length,td=today();
  let h='';
  if(!all.length&&!S.items.size&&!S.habits.size){
-  return `<div class="empty"><h3>Twój plan jest pusty</h3><p>Dodaj pierwszy blok przyciskiem plus albo zobacz, jak wygląda zaplanowany tydzień z treningami.</p><button class="btn" id="sample">Wczytaj przykładowy tydzień</button></div>`}
+  return `<div class="empty"><h3>Twój plan jest pusty</h3><button class="btn" id="sample">Wczytaj przykładowy tydzień</button></div>`}
  h+=habRow(S.date);
  if(!all.length)h+=`<div class="empty"><h3>Wolny dzień</h3><p>Nic tu jeszcze nie ma.</p><button class="btn" data-addat="">Zaplanuj coś</button></div>`;
  if(un.length)h+=`<div class="sect">Bez godziny</div><div class="chips">${un.map(i=>`<button class="chip${i.done?' done':''}" style="--c:${colorOf(i)}" data-open="${esc(i.id)}"><i></i>${esc(i.title)}</button>`).join('')}</div>`;
@@ -696,7 +708,7 @@ function renderDay(){
  });
  if(!nowShown&&timed.length)h+=nowEl();
  h+='</div>';
- if(timed.length)h+=`<div class="after"><button data-addat="${endOf(timed[timed.length-1])}">+ Dodaj po ${endOf(timed[timed.length-1])}</button></div><p class="dhint">Przytrzymaj i przeciągnij kolorową pigułkę, by zmienić godzinę, albo upuść ją na dzień w pasku tygodnia. Kreska na dole długiej pigułki zmienia długość.</p>`;
+ if(timed.length)h+=`<div class="after"><button data-addat="${endOf(timed[timed.length-1])}">+ Dodaj po ${endOf(timed[timed.length-1])}</button></div><p class="dhint">Przytrzymaj i przeciągnij, by przesunąć.</p>`;
  return h;
 }
 
@@ -718,7 +730,7 @@ function renderInbox(){
  const doneIn=all.filter(i=>!i.date&&i.done);
  return `<div class="dayhead"><h2>Zadania do zrobienia</h2></div>
  <form class="qa" id="qa"><input id="qaIn" placeholder="Nowe zadanie…" aria-label="Nowe zadanie" autocomplete="off"><button class="btn">Dodaj</button></form>
- <p class="sync">Zadania bez daty czekają tutaj. Przenieś je na dziś albo otwórz i wybierz dzień.</p>
+ <p class="sync">Zadania bez daty.</p>
  <div class="sect">Skrzynka · ${inbox.length}</div>${inbox.map(i=>liHtml(i,true)).join('')||'<p class="sync">Pusto. Dobra robota.</p>'}
  ${late.length?`<div class="sect">Zaległe · ${late.length}</div>${late.map(i=>liHtml(i,true)).join('')}`:''}
  ${doneIn.length?`<div class="sect">Zrobione</div>${doneIn.slice(-10).map(i=>liHtml(i)).join('')}`:''}`;
@@ -732,9 +744,9 @@ function renderGym(){
  return `<div class="dayhead"><h2>Treningi</h2><button class="btn" id="newTpl">Nowy szablon</button></div>
  ${up.length?`<div class="sect">Najbliższe</div><div class="chips">${up.map(i=>`<button class="chip" style="--c:${colorOf(i)}" data-open="${esc(i.id)}"><i></i>${DN[dow(i.date)]} ${nice(i.date)} · ${esc(i.title)}</button>`).join('')}</div>`:''}
  <div class="sect">Szablony</div>
- ${tp.length?`<div class="grid2">${tp.map(t=>`<div class="tpl"><h3>${esc(t.name)}</h3><ul>${(t.ex||[]).map(e=>`<li>${esc(e.n)} · ${(e.s||[]).length}×${esc(e.s?.[0]?.r||'')}</li>`).join('')}</ul><div class="acts"><button class="btn" data-plan="${esc(t.id)}">Zaplanuj na ${S.date===today()?'dziś':nice(S.date)}</button><button class="btn sec" data-etpl="${esc(t.id)}">Edytuj</button></div></div>`).join('')}</div>`:'<p class="sync">Zapisz swój plan, np. Push, Pull, Nogi. Przy planowaniu ciężary podstawią się z ostatniego treningu.</p>'}
+ ${tp.length?`<div class="grid2">${tp.map(t=>`<div class="tpl"><h3>${esc(t.name)}</h3><ul>${(t.ex||[]).map(e=>`<li>${esc(e.n)} · ${(e.s||[]).length}×${esc(e.s?.[0]?.r||'')}</li>`).join('')}</ul><div class="acts"><button class="btn" data-plan="${esc(t.id)}">Zaplanuj na ${S.date===today()?'dziś':nice(S.date)}</button><button class="btn sec" data-etpl="${esc(t.id)}">Edytuj</button></div></div>`).join('')}</div>`:'<p class="sync">Brak szablonów.</p>'}
  <div class="sect">Historia</div>
- ${done.length?`<table><thead><tr><th>Data</th><th>Trening</th><th class="n">Serie</th><th class="n">Objętość</th></tr></thead><tbody>${done.map(i=>`<tr data-open="${esc(i.id)}" style="cursor:pointer"><td>${sh(i.date)}</td><td>${esc(i.title)}</td><td class="n">${doneSets(i).length}</td><td class="n">${num(vol(i))} kg</td></tr>`).join('')}</tbody></table>`:'<p class="sync">Odhacz serie albo cały trening, a pojawi się tutaj.</p>'}`;
+ ${done.length?`<table><thead><tr><th>Data</th><th>Trening</th><th class="n">Serie</th><th class="n">Objętość</th></tr></thead><tbody>${done.map(i=>`<tr data-open="${esc(i.id)}" style="cursor:pointer"><td>${sh(i.date)}</td><td>${esc(i.title)}</td><td class="n">${doneSets(i).length}</td><td class="n">${num(vol(i))} kg</td></tr>`).join('')}</tbody></table>`:'<p class="sync">Brak treningów.</p>'}`;
 }
 
 /* ---------- progress ---------- */
@@ -764,15 +776,15 @@ function renderProg(){
  </div>
  <div class="sect" style="display:flex;justify-content:space-between;align-items:center">Nawyki <button class="lnk" id="newHab">+ Nowy nawyk</button></div>
  ${[...S.habits.values()].length?[...S.habits.values()].sort((a,b)=>habStreak(b)-habStreak(a)).map(h=>{const st=habStreak(h);const days=[...Array(28)].map((_,k)=>addDays(td,k-27));const sched=days.filter(d=>habOn(h,d)&&(!h.created||d>=h.created)&&d<=td);const ok=sched.filter(d=>h.log?.[d]).length;
-  return `<div class="hrow" style="--c:${h.color||'#ff7438'}"><button class="ht" data-ehab="${esc(h.id)}"><b>${esc(h.name)}</b><small>${st} ${st===1?'dzień':'dni'} z rzędu · ${sched.length?Math.round(ok/sched.length*100):0}% w 4 tyg.</small></button><div class="hm" aria-label="Ostatnie 4 tygodnie">${days.map(d=>`<i class="${h.log?.[d]?'on':habOn(h,d)?'':'off'}" title="${nice(d)}"></i>`).join('')}</div></div>`}).join(''):'<p class="sync">Dodaj nawyki, które chcesz robić codziennie, np. 2 l wody, 20 min czytania, rozciąganie. Odhaczasz je w widoku dnia.</p>'}
- <div class="sect">Objętość treningowa, ostatnie 8 tygodni (od poniedziałku)</div>
+  return `<div class="hrow" style="--c:${h.color||'#ff7438'}"><button class="ht" data-ehab="${esc(h.id)}"><b>${esc(h.name)}</b><small>${st} ${st===1?'dzień':'dni'} z rzędu · ${sched.length?Math.round(ok/sched.length*100):0}% w 4 tyg.</small></button><div class="hm" aria-label="Ostatnie 4 tygodnie">${days.map(d=>`<i class="${h.log?.[d]?'on':habOn(h,d)?'':'off'}" title="${nice(d)}"></i>`).join('')}</div></div>`}).join(''):'<p class="sync">Brak nawyków.</p>'}
+ <div class="sect">Objętość, 8 tygodni</div>
  ${weeks.map((w,k)=>`<div class="vb"><span>${sh(w.wm)}</span><span class="tr"><i class="${k===7?'cur':''}" style="width:${w.v/mx*100}%"></i></span><span>${num(w.v/1000)} t</span></div>`).join('')}
  <div class="sect">Ćwiczenie</div>
  ${names.length?`<select class="dd" id="exSel" aria-label="Ćwiczenie">${names.map(n=>`<option value="${esc(n.name.toLowerCase())}"${n.name.toLowerCase()===S.ex?' selected':''}>${esc(n.name)} (${n.rows.length})</option>`).join('')}</select>
  ${sg?`<p class="hint" style="margin-top:10px">Następnym razem: <b>${esc(sg.txt)}</b>${sg.r?' na '+sg.r+' powt.':''}</p>`:''}
  <svg id="chart" role="img" aria-label="Najcięższa seria w kolejnych treningach"></svg>
  <div class="scroll"><table><thead><tr><th>Data</th><th>Najlepsza seria</th><th class="n">Obj.</th><th class="n">1RM*</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="sync">*Szacowany maks na jedno powtórzenie (wzór Epleya).</p>`:'<p class="sync">Wykres pojawi się po pierwszym treningu z odhaczonymi seriami.</p>'}
+ <p class="sync">*Szacowany maks (1RM).</p>`:'<p class="sync">Brak danych.</p>'}
  ${[...S.items.values()].some(i=>i.sample)?'<p style="margin-top:28px"><button class="btn dng" id="clrSample">Usuń przykładowe dane</button></p>':''}`;
 }
 function drawChart(){
@@ -1112,7 +1124,7 @@ function openHow(n){const ps=patOf(n);if(!ps)return;cancelAnimationFrame(xraf);
  xo.innerHTML=`<div class="xd" role="dialog" aria-label="${esc(n)}"><div class="edtop"><span class="tt">${esc(groupOf(n)||'Ćwiczenie')}</span><button class="ib" data-xclose aria-label="Zamknij">✕</button></div>
  <h3>${esc(n)}</h3><div class="xfig" id="xfig">${exSvg(ps,RM?null:0,RM)}</div>
  <ol class="tips"><li><b>Start</b>${esc(ps.t[0])}</li><li><b>Ruch</b>${esc(ps.t[1])}</li><li><b>Uważaj</b>${esc(ps.t[2])}</li></ol>
- <p class="sync">Ruch na rysunku jest uproszczony. Zacznij od lekkiego ciężaru i opanuj technikę.</p>
+ 
  ${inT?(added?`<button class="btn" data-xclose style="width:100%;margin-top:12px">Wróć do treningu</button>`:`<button class="btn" data-xadd="${esc(n)}" style="width:100%;margin-top:12px">Dodaj do treningu</button>`):''}</div>`;
  xo.hidden=false;
  if(!RM){const f=$('#xfig'),t0=performance.now();const step=now=>{const t=(1-Math.cos((now-t0)/2600*2*Math.PI))/2;f.innerHTML=exSvg(ps,t);xraf=requestAnimationFrame(step)};xraf=requestAnimationFrame(step)}
@@ -1129,7 +1141,7 @@ function pkList(){const q=P.q.trim().toLowerCase();const hist=Object.values(hist
  const item=(n,g)=>{const ps=patOf(n);return `<div class="pkr">${ps?`<button class="th" data-pkinfo="${esc(n)}" aria-label="Jak wykonać: ${esc(n)}">${thumb(ps)}</button>`:'<span class="th"></span>'}<button class="pki${inEx(n)?' on':''}" data-pkadd="${esc(n)}"><b>${esc(n)}<small>${g?esc(g)+' · ':''}${ps?'dotknij rysunku, by zobaczyć ruch':'własne'}</small></b><span>${inEx(n)?'✓':'+'}</span></button></div>`};
  if(q){const hits=Object.entries(EXDB).flatMap(([g,a])=>a.filter(n=>n.toLowerCase().includes(q)).map(n=>[n,g])).concat(hist.filter(n=>n.toLowerCase().includes(q)).map(n=>[n,'Twoje']));
   return hits.length?hits.map(([n,g])=>item(n,g)).join(''):`<p class="sync" style="margin-top:14px">Brak w bazie. Dodaj je jako własne ćwiczenie: <button class="lnk" data-pkcustom>dodaj „${esc(P.q.trim())}”</button></p>`}
- if(P.g==='Twoje')return hist.length?hist.map(n=>item(n)).join(''):'<p class="sync" style="margin-top:14px">Tu pojawią się ćwiczenia, które wpiszesz sam.</p>';
+ if(P.g==='Twoje')return hist.length?hist.map(n=>item(n)).join(''):'<p class="sync" style="margin-top:14px">Brak własnych ćwiczeń.</p>';
  return (EXDB[P.g]||[]).map(n=>item(n)).join('')}
 function renderPk(){const n=D.ex.filter(e=>(e.n||'').trim()).length;const groups=[...Object.keys(EXDB),'Twoje'];
  pk.innerHTML=`<div class="pk" role="dialog" aria-label="Baza ćwiczeń"><div class="edtop"><span class="tt">Baza ćwiczeń · w treningu: <b id="pkn">${n}</b></span><button class="btn" data-pkdone>Gotowe</button></div>
@@ -1282,18 +1294,18 @@ async function renderSet(){
  const nOk=st?.notifications==='granted';
  o.innerHTML=`<div class="sd" role="dialog" aria-label="Przypomnienia"><div class="edtop"><span class="tt">Ustawienia</span><button class="ib" data-sclose aria-label="Zamknij">✕</button></div>
  <h3>Mój profil</h3><div id="pfbox">${profBox()}</div>
- <h3 style="margin-top:26px">Przypomnienia i przerwy</h3><p>${esc($('#sync').textContent)}</p><p>Domyślnie przed każdym blokiem z godziną. W edytorze bloku możesz to zmienić dla pojedynczego bloku.</p>
+ <h3 style="margin-top:26px">Przypomnienia i przerwy</h3>
  <div class="hd">Domyślnie</div><div class="durs">${REMS.slice(1).map(([v,l])=>`<button data-cfgrem="${v}" class="${S.cfg.rem===+v?'on':''}">${l}</button>`).join('')}</div>
  <div class="hd">Przerwa między seriami</div><div class="durs">${RPRE.map(v=>`<button data-cfgrest="${v}" class="${(S.cfg.rest||90)===v?'on':''}">${mmss(v)}</button>`).join('')}</div>
  <div class="sw">Dźwięk przy przypomnieniu<button class="tg${S.cfg.sound?' on':''}" data-snd role="switch" aria-checked="${S.cfg.sound}" aria-label="Dźwięk"></button></div>
  <div class="hd">Powiadomienia systemowe</div>
  ${inApp?`<p>Aplikacja na komputerze: powiadomienia Windows <span class="stt${nOk?' ok':''}">${nOk?'włączone':st?.notifications==='denied'?'zablokowane':'wyłączone'}</span></p>
-   <p>Ikona w zasobniku obok zegara trzyma planer włączony po zamknięciu okna i pokazuje następny blok.</p>
+   
    <div class="reps" style="gap:8px">${nOk&&trayOn?'':`<button class="btn" data-perm>Włącz powiadomienia</button>`}${st?.notifications==='denied'?'<button class="btn sec" data-manage>Uprawnienia</button>':''}<button class="btn sec" data-test>Wyślij test</button></div>`
- :`${window.PLANER_WEB?'':'<p>Strona przypomina banerem i dźwiękiem, gdy jest otwarta. Powiadomienia Windows przychodzą też przy schowanym oknie, ale tylko w aplikacji na komputerze.</p>'}
-   ${window.PLANER_WEB?(matchMedia('(display-mode: standalone)').matches?'<p>DYSCYPLINE jest zainstalowana na tym urządzeniu.</p>':(window._bip?'<button class="btn" data-binst style="width:100%;margin-bottom:8px">Zainstaluj na tym urządzeniu</button>':'')+'<p><b>iPhone:</b> w Safari stuknij Udostępnij, potem „Do ekranu początkowego”. <b>Android:</b> w Chrome menu ⋮, potem „Zainstaluj aplikację”.</p>'):inst==='available'?'<button class="btn" data-inst style="width:100%">Zainstaluj jako aplikację na komputerze</button>':inst==='installed'?'<button class="btn" data-iopen style="width:100%">Otwórz aplikację na komputerze</button>':'<p>Aby zainstalować, otwórz ten planer w aplikacji Claude na komputerze i wybierz w menu artefaktu „Install as app”.</p>'}
+ :`${window.PLANER_WEB?'':''}
+   ${window.PLANER_WEB?(matchMedia('(display-mode: standalone)').matches?'':(window._bip?'<button class="btn" data-binst style="width:100%;margin-bottom:8px">Zainstaluj na tym urządzeniu</button>':'')+'<p><b>iPhone:</b> w Safari stuknij Udostępnij, potem „Do ekranu początkowego”. <b>Android:</b> w Chrome menu ⋮, potem „Zainstaluj aplikację”.</p>'):inst==='available'?'<button class="btn" data-inst style="width:100%">Zainstaluj jako aplikację na komputerze</button>':inst==='installed'?'<button class="btn" data-iopen style="width:100%">Otwórz aplikację na komputerze</button>':'<p>Instalacja: menu artefaktu → „Install as app”.</p>'}
    ${window.PLANER_WEB&&window.Notification?(Notification.permission==='granted'?'<p>Powiadomienia przeglądarki <span class="stt ok">włączone</span></p>':Notification.permission==='denied'?'<p>Powiadomienia przeglądarki <span class="stt">zablokowane</span>. Włączysz je w ustawieniach strony w przeglądarce.</p>':'<button class="btn" data-wperm style="width:100%;margin-bottom:8px">Włącz powiadomienia</button>'):''}
-   <p>Na telefonie przypomnienia przychodzą, gdy planer jest otwarty albo działa w tle. Po całkowitym zamknięciu aplikacji telefon ich nie wyśle.</p>
+   
    <button class="btn sec" data-test>Pokaż próbne przypomnienie</button>`}
  ${SB?'<h3 style="margin-top:26px">Synchronizacja</h3><div id="sbbox">'+sbBox()+'</div>':''}
  <h3 style="margin-top:26px">Kopia zapasowa</h3>
@@ -1362,7 +1374,7 @@ if(window.PLANER_WEB){
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e});
  navigator.storage?.persist?.().catch(()=>{});
  setTimeout(()=>{const lb=S.cfg.lastBackup,old=!lb||(Date.now()-parse(lb))/864e5>=7;
-  if(S.items.size>5&&old&&!sbS&&!sessionStorage.getItem('planer.bk')){sessionStorage.setItem('planer.bk','1');toast(lb?'Ostatnia kopia ponad tydzień temu. Pobierz nową w ustawieniach.':'Zrób kopię zapasową w ustawieniach (dzwonek).')}},6000);
+  if(S.items.size>5&&old&&!sbS&&!sessionStorage.getItem('planer.bk')){sessionStorage.setItem('planer.bk','1');toast(lb?'Ostatnia kopia ponad tydzień temu. Pobierz nową w ustawieniach.':'Zrób kopię zapasową.')}},6000);
 }
 
 /* ---------- rest timer ---------- */
