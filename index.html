@@ -439,6 +439,8 @@ nav button svg{width:20px!important;height:20px!important}
 .sd{overflow-x:hidden;overscroll-behavior:contain}
 .sd .durs{flex-wrap:wrap;margin:0 0 14px;padding:0;overflow:visible}
 .pf input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:50px}
+.app>header{transition:transform .25s ease}
+.app>header.hdh{transform:translateY(calc(-100% + env(safe-area-inset-top)))}
 </style>
 </head>
 <body>
@@ -1443,6 +1445,14 @@ function fitTA(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 {const ed=document.getElementById('ed');
  new MutationObserver(()=>ed.querySelectorAll('textarea.exn').forEach(fitTA)).observe(ed,{childList:true,subtree:true});
  ed.addEventListener('keydown',e=>{if(e.target.classList?.contains('exn')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});}
+</script>
+<script>
+(()=>{let y0=scrollY,acc=0;const H=()=>document.querySelector('.app>header');
+addEventListener('scroll',()=>{const h=H();if(!h)return;const y=scrollY,dy=y-y0;y0=y;
+ if(y<60||document.querySelector('.row.drag')){h.classList.remove('hdh');acc=0;return}
+ acc=(dy>0)===(acc>0)?acc+dy:dy;
+ if(acc>24)h.classList.add('hdh');else if(acc<-12)h.classList.remove('hdh')},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('nav,[data-day],[data-tab]'))H()?.classList.remove('hdh')},true)})();
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
